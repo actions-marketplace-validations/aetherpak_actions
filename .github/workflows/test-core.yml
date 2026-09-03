@@ -14,12 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1
         with:
-          version: v0.32.0
+          version: v0.33.2
 
       - name: Start Local OCI Registry
         run: bash tests/integration/start_local_registry.sh
@@ -69,13 +69,13 @@ jobs:
     name: Publish path inside the CLI container
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/aetherpak/cli:v0.32.0
+      image: ghcr.io/aetherpak/cli:v0.33.2
     services:
       registry:
         image: registry:2
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Create Mock OSTree Repository
         run: bash tests/mock_repo.sh
@@ -114,12 +114,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1
         with:
-          version: v0.32.0
+          version: v0.33.2
 
       - name: Start Local OCI Registry
         run: bash tests/integration/start_local_registry.sh
@@ -181,12 +181,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1
         with:
-          version: v0.32.0
+          version: v0.33.2
 
       - name: Start Local OCI Registry
         run: bash tests/integration/start_local_registry.sh
@@ -253,12 +253,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1
         with:
-          version: v0.32.0
+          version: v0.33.2
 
       - name: Start Local OCI Registry
         run: bash tests/integration/start_local_registry.sh
@@ -317,7 +317,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1

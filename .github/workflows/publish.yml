@@ -144,7 +144,7 @@ on:
         description: "aetherpak CLI release tag to install (e.g. v0.11.2), or 'latest'."
         required: false
         type: string
-        default: "v0.32.0"
+        default: "v0.33.2"
       builder-args:
         description: "Extra flatpak-builder flags applied to every manifest build, one per line."
         required: false
@@ -204,7 +204,7 @@ jobs:
             exit 1
           fi
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           # Config mode only diffs gitlink trees, so contents aren't needed.
@@ -227,7 +227,7 @@ jobs:
           ref="${JWR##*@}"
           echo "ref=${ref}" >> "$GITHUB_OUTPUT"
       - name: Check out actions repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: aetherpak/actions
           ref: ${{ steps.aref.outputs.ref }}
@@ -289,11 +289,11 @@ jobs:
       options: --privileged
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: ${{ inputs.submodules }}
       - name: Check out actions repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: aetherpak/actions
           ref: ${{ needs.plan.outputs.actions-ref }}
@@ -301,6 +301,7 @@ jobs:
       - name: Build
         uses: ./.github/actions/aetherpak/build
         with:
+          config:        ${{ inputs.config }}
           app-id:        ${{ matrix.app-id }}
           manifest-path: ${{ matrix.manifest }}
           arch:          ${{ matrix.arch }}
@@ -336,7 +337,7 @@ jobs:
       image: ghcr.io/aetherpak/cli:${{ inputs.cli-version }}-builder
     steps:
       - name: Check out actions repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: aetherpak/actions
           ref: ${{ needs.plan.outputs.actions-ref }}
@@ -434,9 +435,9 @@ jobs:
       image: ghcr.io/aetherpak/cli:${{ inputs.cli-version }}-builder
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Check out actions repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: aetherpak/actions
           ref: ${{ needs.plan.outputs.actions-ref }}
@@ -483,9 +484,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Check out actions repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: aetherpak/actions
           ref: ${{ needs.plan.outputs.actions-ref }}
@@ -506,6 +507,7 @@ jobs:
       - name: Build site
         uses: ./.github/actions/aetherpak/publish-site
         with:
+          config:       ${{ inputs.config }}
           records-dir: _records
           pages-url:    ${{ needs.plan.outputs.pages-url }}
           remote-name:  ${{ inputs.remote-name }}

@@ -14,12 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1
         with:
-          version: v0.32.0
+          version: v0.33.2
 
       - name: No source must fail
         id: nosrc
@@ -39,11 +39,32 @@ jobs:
           repo-path: _r_two
           run-linter: "false"
 
-      - name: Assert source validation rejected both
+      - name: Config without app-id must fail
+        id: noappid
+        continue-on-error: true
+        uses: ./build
+        with:
+          config: aetherpak.yaml
+          repo-path: _r_noappid
+          run-linter: "false"
+
+      - name: Conflicting bundle and manifest sources must fail
+        id: bundleplusmanifest
+        continue-on-error: true
+        uses: ./build
+        with:
+          manifest-path: apps/m.json
+          prebuilt-bundle-path: app.flatpak
+          repo-path: _r_conflicting
+          run-linter: "false"
+
+      - name: Assert source validation rejected all invalid combinations
         run: |
           set -euo pipefail
           [ "${{ steps.nosrc.outcome }}" = "failure" ] || { echo "no-source should fail"; exit 1; }
           [ "${{ steps.twosrc.outcome }}" = "failure" ] || { echo "two-source should fail"; exit 1; }
+          [ "${{ steps.noappid.outcome }}" = "failure" ] || { echo "config without app-id should fail"; exit 1; }
+          [ "${{ steps.bundleplusmanifest.outcome }}" = "failure" ] || { echo "manifest + bundle should fail"; exit 1; }
 
       - name: Build a mock bundle on branch beta
         run: |
@@ -81,12 +102,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1
         with:
-          version: v0.32.0
+          version: v0.33.2
           install-dependencies: "false"
 
       - name: Write a mock aetherpak.yaml (manifest + bundle apps)
@@ -143,12 +164,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1
         with:
-          version: v0.32.0
+          version: v0.33.2
 
       - name: Build and serve a bundle on branch beta
         run: |
@@ -205,12 +226,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up aetherpak CLI
         uses: aetherpak/setup-cli@v1
         with:
-          version: v0.32.0
+          version: v0.33.2
           install-dependencies: "false"
 
       - name: Write a single manifest
@@ -242,3 +263,44 @@ jobs:
           test "$ID" = "org.example.Single" || { echo "app-id: $ID"; exit 1; }
           RT="$(echo '${{ steps.plan.outputs.matrix-manifest }}' | jq -r '.[0].runtime')"
           test "$RT" = "org.gnome.Platform" || { echo "runtime: $RT"; exit 1; }
+
+  publish-site-config-glue-test:
+    name: Publish-site action glue (custom config remote-name resolution)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up aetherpak CLI
+        uses: aetherpak/setup-cli@v1
+        with:
+          version: v0.33.1
+          install-dependencies: "false"
+
+      - name: Write a custom aetherpak.yaml in a subdirectory
+        run: |
+          set -euo pipefail
+          mkdir -p custom_dir _records_test
+          cat > custom_dir/my_config.yaml <<'EOF'
+          remote_name: custom-remote-from-config
+          apps:
+            - id: org.example.Test
+              manifest: test.json
+              branch: stable
+              arches: [x86_64]
+          EOF
+
+      - name: Test publish-site with custom config
+        id: site_step
+        uses: ./publish-site
+        with:
+          config: custom_dir/my_config.yaml
+          records-dir: _records_test
+          pages-url: "https://example.github.io/repo"
+          upload-pages-artifact: "false"
+          landing-page: "false"
+
+      - name: Assert remote-name was resolved from custom config
+        run: |
+          set -euo pipefail
+          test -f _site/custom-remote-from-config.flatpakrepo || { echo "custom-remote-from-config.flatpakrepo was not generated"; ls -la _site; exit 1; }
